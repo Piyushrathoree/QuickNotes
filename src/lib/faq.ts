@@ -81,7 +81,7 @@ export const mcpFaqs: readonly Faq[] = [
   {
     question: "How do I connect Claude to Quick Notes?",
     answer:
-      "Sign in to Quick Notes, open the account menu and choose Connect AI. Create a personal access token, copy it when it is shown once, then add the Quick Notes MCP server URL and token to Claude Code or configure Claude Desktop with the mcp-remote bridge.",
+      "Sign in to Quick Notes, open the account menu and choose Connect AI. Create a personal access token, copy it when it is shown once, then add the Quick Notes MCP server URL and token to Claude Code or configure Claude Desktop with the mcp-remote bridge. Connect AI also provides setup instructions for Codex and T3 Code.",
   },
   {
     question: "Can AI assistants read my guest notes?",
@@ -96,7 +96,7 @@ export const mcpFaqs: readonly Faq[] = [
   {
     question: "Which clients work?",
     answer:
-      "Claude Code and Cursor connect directly over MCP Streamable HTTP with a bearer token; Claude Desktop can connect through mcp-remote. Other clients that support MCP Streamable HTTP and bearer tokens can also connect. OAuth sign-in is planned; ChatGPT-style connectors and other clients that require OAuth are not supported yet.",
+      "Claude Code, Cursor, and Codex connect over MCP Streamable HTTP with a bearer token; Claude Desktop can connect through mcp-remote. Recent T3 Code builds can add Quick Notes as a project MCP server and keep its token as a secret reference. Other clients that support MCP Streamable HTTP and bearer tokens can also connect. OAuth sign-in is planned; clients that require OAuth are not supported yet.",
   },
 ];
 

@@ -13,9 +13,9 @@ import { mcpStructuredData } from "@/lib/structuredData";
 import "@/components/connect/connect.css";
 import "./mcp-guide.css";
 
-const title = "Quick Notes MCP server — Claude, Cursor and AI assistants";
+const title = "Quick Notes MCP server — Claude, Codex, T3 Code and Cursor";
 const description =
-  "Save, find and manage Quick Notes from Claude, Cursor and other MCP clients using a scoped personal access token.";
+  "Save, find and manage Quick Notes from Claude, Codex, T3 Code, Cursor and other MCP clients using a scoped personal access token.";
 const endpoint = absoluteUrl("/api/mcp");
 
 export const metadata: Metadata = {
@@ -103,7 +103,7 @@ export default function McpPage() {
 
         <header className="mcp-guide-intro">
           <h1>Connect an AI assistant to Quick Notes</h1>
-          <p>Use the Quick Notes MCP server to find and manage your saved notes from Claude, Cursor, and other compatible clients.</p>
+          <p>Use the Quick Notes MCP server to find and manage your saved notes from Claude, Codex, T3 Code, Cursor, and other compatible clients.</p>
           <Link href="/connect" className="ca-button ca-primary">Connect AI <ArrowRight size={16} aria-hidden="true" /></Link>
         </header>
 
@@ -122,7 +122,7 @@ export default function McpPage() {
 
             <section className="mcp-guide-section mcp-guide-clients" aria-labelledby="clients-heading">
               <h2 id="clients-heading">Client setup</h2>
-              <p>Choose your client below. The examples use Streamable HTTP and an Authorization header.</p>
+              <p>Choose your client below. Quick Notes uses Streamable HTTP and a bearer token. Codex can read the token from an environment variable; recent T3 Code builds can store it as a secret reference for a project.</p>
               <ClientSetupExamples url={endpoint} />
             </section>
 

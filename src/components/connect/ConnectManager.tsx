@@ -164,7 +164,7 @@ export function ConnectManager({ serverUrl }: { serverUrl: string }) {
     <main className="ca-width ca-page">
       <header className="ca-intro">
         <h1>Connect AI</h1>
-        <p>Connect Claude, Cursor, or another MCP client to your saved notes.</p>
+        <p>Connect Claude, Codex, T3 Code, Cursor, or another MCP client to your saved notes.</p>
       </header>
 
       <div className="ca-workspace">

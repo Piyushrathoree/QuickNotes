@@ -21,6 +21,16 @@ const clients = [
     action: "Copy config",
   },
   {
+    id: "codex", label: "Codex", filename: "Terminal · ~/.codex/config.toml",
+    instructions: "Run this in a macOS/Linux Bash or Zsh terminal. It reads your token without echoing it, registers Quick Notes, then starts Codex from the same environment.",
+    action: "Copy command",
+  },
+  {
+    id: "t3Code", label: "T3 Code", filename: "T3 Code setup request",
+    instructions: "Open a thread in the project that should access Quick Notes, then paste this request. This requires a recent T3 Code build with project MCP server tools.",
+    action: "Copy request",
+  },
+  {
     id: "curl", label: "curl", filename: "Terminal",
     instructions: "Run the command to check the connection. A successful response includes Quick Notes in serverInfo.",
     action: "Copy command",
@@ -38,6 +48,30 @@ function setupSnippet(client: ClientId, url: string, token: string): string {
       `  ${url}`,
       `  --header "${header}"`,
     ].join(" \\\n");
+  }
+  if (client === "codex") {
+    return [
+      "printf 'Quick Notes token: '",
+      "read -rs QN_TOKEN",
+      "printf '\\n'",
+      "export QN_TOKEN",
+      "codex mcp add quick-notes \\",
+      `  --url '${url}' \\`,
+      "  --bearer-token-env-var QN_TOKEN",
+      "codex",
+      "unset QN_TOKEN",
+    ].join("\n");
+  }
+  if (client === "t3Code") {
+    return [
+      "Add Quick Notes as a project MCP server with these settings:",
+      "Name: quick-notes",
+      "Transport: Streamable HTTP",
+      `URL: ${url}`,
+      "Authentication: Authorization bearer token",
+      "Use request_secret to collect my Quick Notes token, then use its secretRef for the Authorization header with the Bearer scheme.",
+      "Keep the token out of chat messages, settings.json, and project files.",
+    ].join("\n");
   }
   if (client === "curl") {
     const request = JSON.stringify({
@@ -154,9 +188,17 @@ export function ClientSetupExamples({ url, token = "" }: { url: string; token?: 
       </div>
       <div className="ca-client-instructions" aria-live="polite">
         <p>{client.instructions}</p>
-        <p className="ca-credential-hint">{token
-          ? <>Your new token is included.</>
-          : <>Replace <code>YOUR_TOKEN</code> with a token you saved.</>}</p>
+        <p className="ca-credential-hint">
+          {active === "codex" ? <>
+            Codex stores only the variable name in <code>config.toml</code>. For later sessions, set <code>QN_TOKEN</code> before starting Codex again.
+          </> : active === "t3Code" ? <>
+            Enter the token only in T3 Code’s secure secret prompt. The copied request contains no token.
+          </> : token ? <>
+            Your new token is included.
+          </> : <>
+            Replace <code>YOUR_TOKEN</code> with a token you saved.
+          </>}
+        </p>
       </div>
 
       <div className="ca-code">
