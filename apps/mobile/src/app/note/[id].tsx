@@ -6,9 +6,10 @@ import { router, useFocusEffect, useLocalSearchParams, usePreventRemove } from '
 import { ActionButton, Icon, IconButton, Label, LoadingScreen, Wordmark, type IconName } from '../../components/chrome';
 import { NotesDrawer } from '../../components/NotesDrawer';
 import { NotePreview } from '../../components/NotePreview';
+import { FormatPanel } from '../../components/FormatPanel';
 import { NoteRules } from '../../components/NoteRules';
 import { EditHistory, type EditField, type EditSnapshot } from '../../lib/editHistory';
-import { editMarkdown } from '../../lib/markdownEditing';
+import { activeBlockFormat, editMarkdown, type MarkdownFormat } from '../../../../../src/lib/markdownEditing';
 import { backspaceOutdent, caretAfterEdit, continueList, fromLive, toLive } from '../../lib/liveLists';
 import { appAlert } from '../../components/AppDialog';
 import { useAppTheme } from '../../lib/theme';
@@ -17,17 +18,6 @@ import * as Sharing from 'expo-sharing';
 import { cachedUserId, onSessionInvalidated, userScope, verifySession } from '../../lib/auth';
 import { acceptCloudNote, addLocalNote, cloneNote, getNote, noteTitle, removeDraftAtSequence, saveDraft, setPreference, type CloudNote } from '../../lib/storage';
 import { deleteCloudNote, fetchNote, isTransportError, saveCloudNote } from '../../lib/cloud';
-
-const formats = [
-  ['Heading', 'heading'],
-  ['Subheading', 'subheading'],
-  ['Bold', 'bold'],
-  ['Italic', 'italic'],
-  ['Task', 'task'],
-  ['Table', 'table'],
-  ['Code', 'code'],
-  ['Link', 'link'],
-] as const;
 
 function splitNote(content: string) {
   const separator = content.indexOf('\n');
@@ -48,8 +38,8 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
   const { colors, fontsReady, scheme } = useAppTheme();
   const { top } = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
+  const compactTools = width < 445 || fontScale >= 1.3;
   const showToolText = width >= 365 && fontScale < 1.25;
-  const showFormatText = width >= 340 && fontScale < 1.35;
   const rowHeight = PixelRatio.roundToNearestPixel(26 * fontScale);
   const [userId, setUserId] = useState<string | null>(null);
   const [sessionChecked, setSessionChecked] = useState(!accountId);
@@ -83,7 +73,8 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
   const rememberEditorScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     scrollY.current = event.nativeEvent.contentOffset.y;
   }, []);
-  const [formatBar, setFormatBar] = useState(false);
+  const [formatMenu, setFormatMenu] = useState<{ active: ReturnType<typeof activeBlockFormat> } | null>(null);
+  const closeFormatting = useCallback(() => setFormatMenu(null), []);
   const [drawer, setDrawer] = useState(false);
   const bodyInput = useRef<TextInputInstance>(null);
   const titleInput = useRef<TextInputInstance>(null);
@@ -375,7 +366,8 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
     recordEdit(joinNote(current.title, nextBody), 'body', nextBody.length - current.body.length);
   }
 
-  function formatSelection(format: Parameters<typeof editMarkdown>[2]) {
+  function formatSelection(format: MarkdownFormat) {
+    closeFormatting();
     const current = splitNote(latestDraft.current.content);
     const next = editMarkdown(current.body, selections.current.body, format);
     bodyInput.current?.focus();
@@ -390,6 +382,7 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
   }
 
   function stepHistory(direction: 'undo' | 'redo') {
+    closeFormatting();
     const field = activeField.current;
     const next = history.step(direction, { content: latestDraft.current.content, field, selection: selections.current[field] });
     if (!next) return;
@@ -424,7 +417,7 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
 
   function togglePreview() {
     Keyboard.dismiss();
-    setFormatBar(false);
+    closeFormatting();
     if (!preview) setEditorOffset(scrollY.current);
     setPreview(!preview);
   }
@@ -472,7 +465,7 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
   return (
     <KeyboardAvoidingView style={[styles.screen, { backgroundColor: colors.pad }]} behavior="padding" keyboardVerticalOffset={top}>
       <View style={[styles.topbar, { backgroundColor: colors.pad, borderBottomColor: colors.line }]}>
-        <IconButton icon="menu" label="Open notes" onPress={() => { Keyboard.dismiss(); setDrawer(true); }} disabled={busy} />
+        <IconButton icon="menu" label="Open notes" onPress={() => { closeFormatting(); Keyboard.dismiss(); setDrawer(true); }} disabled={busy} />
         <Wordmark />
         <IconButton icon="cloud" label="Save to account" onPress={() => void saveToAccount()} disabled={busy || !hasContent} />
         <IconButton icon="download" label="Export note" disabled={!hasContent} onPress={chooseExport} />
@@ -481,7 +474,7 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
 
       <View style={styles.document}>
         {!preview && <NoteRules scroll={ruleScroll} rowHeight={rowHeight} bodyTop={bodyTop} />}
-        <Animated.ScrollView key={preview ? 'read' : 'write'} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.paperScroll}
+        <Animated.ScrollView importantForAccessibility={formatMenu ? 'no-hide-descendants' : 'auto'} key={preview ? 'read' : 'write'} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.paperScroll}
           contentOffset={preview ? undefined : { x: 0, y: editorOffset }}
           onScroll={preview ? undefined : trackEditorScroll}
           onScrollEndDrag={preview ? undefined : rememberEditorScroll}
@@ -534,6 +527,9 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
             )}
           </View>
         </Animated.ScrollView>
+        {formatMenu && !preview && (
+          <FormatPanel active={formatMenu.active} compact={compactTools} onClose={closeFormatting} onChoose={formatSelection} />
+        )}
       </View>
 
       {conflictActive && (
@@ -549,25 +545,24 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
 
       <View style={[styles.footer, preview && styles.previewFooter]}>
         <View style={[styles.dock, { borderColor: colors.line, backgroundColor: colors.canvas }, dockShadow]}>
-          {formatBar && !preview && (
-            <View accessibilityRole="toolbar" accessibilityLabel="Text formatting"
-              style={[styles.formatBar, { borderBottomColor: colors.line }]}>
-              {formats.map(([label, format]) => (
-                <ToolbarButton key={format} icon={format} label={`Format as ${label}`}
-                  text={showFormatText ? label : undefined} stacked onPress={() => formatSelection(format)} />
-              ))}
-            </View>
-          )}
           <View style={styles.toolbar}>
             {!preview && (
               <>
+                <ToolbarButton icon="type" label="Format note" text="Format" prominent active={!!formatMenu} expanded={!!formatMenu}
+                  onPress={() => {
+                    if (formatMenu) closeFormatting();
+                    else setFormatMenu({ active: activeBlockFormat(body, selections.current.body) });
+                  }} />
+                <View style={[styles.toolDivider, { backgroundColor: colors.line }]} />
                 <ToolbarButton icon="undo" label="Undo" disabled={!canUndo} onPress={() => stepHistory('undo')} />
                 <ToolbarButton icon="redo" label="Redo" disabled={!canRedo} onPress={() => stepHistory('redo')} />
-                <View style={[styles.toolDivider, { backgroundColor: colors.line }]} />
                 <ToolbarButton icon="bullet" label="Bullet list" onPress={() => formatSelection('bullet')} />
-                <ToolbarButton icon="outdent" label="Move bullet out one level" onPress={() => formatSelection('outdent')} />
-                <ToolbarButton icon="indent" label="Make bullet a sub-point" onPress={() => formatSelection('indent')} />
-                <ToolbarButton icon="type" label="More formatting" active={formatBar} onPress={() => setFormatBar((open) => !open)} />
+                {!compactTools && (
+                  <>
+                    <ToolbarButton icon="outdent" label="Move bullet out one level" onPress={() => formatSelection('outdent')} />
+                    <ToolbarButton icon="indent" label="Make bullet a sub-point" onPress={() => formatSelection('indent')} />
+                  </>
+                )}
                 <View style={styles.spacer} />
               </>
             )}
@@ -589,14 +584,15 @@ function NoteEditor({ id, accountId }: { id: string; accountId?: string }) {
   );
 }
 
-function ToolbarButton({ icon, label, text, onPress, active, filled, stacked, disabled }: {
+function ToolbarButton({ icon, label, text, onPress, active, filled, prominent, expanded, disabled }: {
   icon: IconName;
   label: string;
   text?: string;
   onPress: () => void;
   active?: boolean;
   filled?: boolean;
-  stacked?: boolean;
+  prominent?: boolean;
+  expanded?: boolean;
   disabled?: boolean;
 }) {
   const { colors, scheme } = useAppTheme();
@@ -604,26 +600,25 @@ function ToolbarButton({ icon, label, text, onPress, active, filled, stacked, di
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected: active, disabled }}
+      accessibilityState={{ expanded, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.tool, stacked && styles.stackedTool, disabled && { opacity: .38 }]}
+      style={[styles.tool, prominent && styles.formatTool, disabled && { opacity: .38 }]}
     >
       {({ pressed }) => {
-        const background = filled ? colors.primary : active || pressed ? colors.selection : 'transparent';
+        const background = filled ? colors.primary : active || pressed ? colors.selection : prominent ? colors.subtle : 'transparent';
         const foreground = filled ? colors.onPrimary : active ? colors.accent : colors.ink;
         return (
-          <View style={[styles.toolFace, stacked && styles.stackedFace]}>
+          <View style={[styles.toolFace, prominent && styles.formatFace]}>
             <View pointerEvents="none" style={[
               styles.toolBackground,
-              { backgroundColor: background, borderColor: background, opacity: filled && pressed ? .78 : 1 },
+              { backgroundColor: background, borderColor: prominent ? colors.line : background, opacity: filled && pressed ? .78 : 1 },
             ]} />
-            <Icon name={icon} color={foreground} size={stacked ? 19 : 17} />
+            <Icon name={icon} color={foreground} size={17} />
             {text && (
               <Label strong numberOfLines={1} style={[
-                styles.toolText,
+                styles.toolText, prominent && styles.formatText,
                 { color: foreground, textShadowColor: scheme === 'dark' ? '#00000055' : '#14141316' },
-                stacked && styles.stackedText,
               ]}>{text}</Label>
             )}
           </View>
@@ -647,17 +642,16 @@ const styles = StyleSheet.create({
   body: { flexGrow: 1, fontSize: 16, lineHeight: 26, padding: 0, minHeight: 112, includeFontPadding: false },
   conflict: { borderTopWidth: StyleSheet.hairlineWidth, padding: 14, gap: 9 },
   conflictActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  formatBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 2, borderBottomWidth: StyleSheet.hairlineWidth },
-  stackedTool: { flex: 1, minHeight: 48 },
-  stackedFace: { flexDirection: 'column', gap: 2, minHeight: 42, paddingHorizontal: 2 },
   toolText: { fontSize: 12, flexShrink: 1, textShadowRadius: 1, textShadowOffset: { width: 0, height: .5 } },
-  stackedText: { fontSize: 10 },
   footer: { marginHorizontal: 8, paddingTop: 3, paddingBottom: 3, gap: 3 },
   previewFooter: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   dock: { borderWidth: 1, borderRadius: 14, flexShrink: 1 },
   toolbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 2 },
   toolDivider: { width: StyleSheet.hairlineWidth, height: 18, marginHorizontal: 2 },
   tool: { minHeight: 44, minWidth: 44, flexShrink: 1, justifyContent: 'center' },
+  formatTool: { flexShrink: 0 },
+  formatFace: { paddingHorizontal: 12 },
+  formatText: { fontSize: 13 },
   toolFace: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 7 },
   toolBackground: { position: 'absolute', top: 0, bottom: 0, left: 3, right: 3, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth },
   spacer: { flex: 1 },
