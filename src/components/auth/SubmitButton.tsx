@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { authActionClass } from "@/components/auth/AuthCard";
 
-/** Full-width 48px primary action with an in-button spinner while a request is in flight. */
+/** Full-width primary action with an in-button spinner while a request is in flight. */
 export function SubmitButton({
   busy,
   busyLabel,

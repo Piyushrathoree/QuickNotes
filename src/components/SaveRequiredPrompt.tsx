@@ -9,10 +9,10 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 const primaryLink =
-  "inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pad md:h-10";
+  "inline-flex h-11 items-center justify-center rounded-[10px] bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pad md:h-10";
 
 const secondaryLink =
-  "inline-flex h-11 items-center justify-center rounded-lg border border-border px-4 text-sm font-medium text-foreground outline-none transition-colors duration-150 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pad md:h-10";
+  "inline-flex h-11 items-center justify-center rounded-[10px] border border-border px-4 text-sm font-medium text-foreground outline-none transition-colors duration-150 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pad md:h-10";
 
 /** Focus lands on "Sign in", the primary action. Radix would skip the links and pick "Not now". */
 function focusSignIn(event: Event) {
@@ -58,7 +58,7 @@ function PromptBody({ titleId, descriptionId, inSheet, onNotNow }: PromptBodyPro
       <button
         type="button"
         onClick={onNotNow}
-        className="inline-flex h-11 items-center self-start rounded-lg px-3 text-sm text-muted-foreground outline-none transition-colors duration-150 hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9"
+        className="inline-flex h-11 items-center self-start rounded-[10px] px-3 text-sm text-muted-foreground outline-none transition-colors duration-150 hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:h-9"
       >
         Not now
       </button>

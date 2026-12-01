@@ -40,7 +40,7 @@ export default function ComparePage() {
       <JsonLd data={compareHubStructuredData()} />
       <SiteHeader />
 
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+      <main className="page-wrap cmp-main">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex gap-1.5">
             <li>
@@ -55,8 +55,8 @@ export default function ComparePage() {
           </ol>
         </nav>
 
-        <h1 className="cmp-serif mt-6 max-w-3xl text-4xl leading-[1.08] sm:text-5xl">How Quick Notes compares</h1>
-        <p className="mt-5 max-w-2xl text-[17px] leading-8 text-secondary-foreground">
+        <h1 className="cmp-serif cmp-title mt-6 text-4xl leading-[1.08] sm:text-5xl">How Quick Notes compares</h1>
+        <p className="page-prose mt-5 text-[17px] leading-8 text-secondary-foreground">
           The right note app depends on the job. Here is how Quick Notes lines up against eight others, using only what each
           product says about itself. We say when they&apos;re the better choice, too.
         </p>
@@ -65,26 +65,13 @@ export default function ComparePage() {
           <h2 id="jobs-heading" className="cmp-serif text-2xl sm:text-3xl">
             Start with the job
           </h2>
-          <ul className="mt-6 grid gap-px overflow-hidden rounded-[14px] border border-border bg-border sm:grid-cols-2">
+          <ul className="cmp-jobs mt-6">
             {jobs.map(({ job, pick, slug }) => (
-              <li key={job} className="bg-pad">
-                {slug ? (
-                  <Link
-                    href={`/compare/${slug}`}
-                    className="block px-5 py-4 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <span className="block text-[15px] leading-6">{job}</span>
-                    <span className="mt-1 block text-sm font-semibold">{pick}</span>
-                  </Link>
-                ) : (
-                  <Link
-                    href="/write"
-                    className="block px-5 py-4 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                  >
-                    <span className="block text-[15px] leading-6">{job}</span>
-                    <span className="mt-1 block text-sm font-semibold">{pick}</span>
-                  </Link>
-                )}
+              <li key={job}>
+                <Link href={slug ? `/compare/${slug}` : "/write"} className="cmp-job-card">
+                  <span className="text-[15px] leading-6">{job}</span>
+                  <span className="mt-1 text-sm font-semibold">{pick}</span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -94,7 +81,7 @@ export default function ComparePage() {
           <h2 id="all-heading" className="cmp-serif text-2xl sm:text-3xl">
             All comparisons
           </h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+          <ul className="cmp-cards mt-6">
             {comparisons.map((comparison) => (
               <li key={comparison.slug}>
                 <Link href={`/compare/${comparison.slug}`} className="cmp-card">
@@ -109,9 +96,9 @@ export default function ComparePage() {
           </ul>
         </section>
 
-        <section className="mt-14 max-w-2xl">
+        <section className="mt-16">
           <h2 className="text-base font-semibold">How we compare</h2>
-          <p className="mt-2 text-[15px] leading-7 text-secondary-foreground">
+          <p className="page-prose mt-2 text-[15px] leading-7 text-secondary-foreground">
             Everything we say about another product comes from that product&apos;s own pages, which every comparison lists as
             sources. We last checked them on {prettyDate}. When a product&apos;s pages don&apos;t say something, we leave it out
             instead of guessing. Products change, so check their sites for the latest.

@@ -13,7 +13,7 @@ export function SiteFooter() {
   const year = site.updated.slice(0, 4);
   return (
     <footer className="sf">
-      <div className="sf-inner">
+      <div className="sf-inner page-wrap">
         <div className="sf-top">
           <div className="sf-brand">
             <Link href="/" className="sf-logo">
@@ -45,9 +45,9 @@ export function SiteFooter() {
               </ul>
             </section>
 
-            <section>
+            <section className="sf-compare-section">
               <h2>Compare</h2>
-              <ul>
+              <ul className="sf-compare-list">
                 {footerComparisons.map((comparison) => (
                   <li key={comparison.slug}>
                     <Link href={`/compare/${comparison.slug}`}>vs {comparison.name}</Link>

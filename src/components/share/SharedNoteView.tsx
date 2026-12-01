@@ -118,10 +118,12 @@ export function SharedNoteView({ title, body, updatedAt, slug }: SharedNoteViewP
           </div>
 
           {slug ? (
-            <a className="shared-note-download-link" href={`/s/${slug}/raw`}>
-              <ArrowDownToLine aria-hidden="true" size={16} strokeWidth={1.8} />
-              Download .md
-            </a>
+            <div className="shared-note-note-actions">
+              <a className="shared-note-download-link" href={`/s/${slug}/raw`}>
+                <ArrowDownToLine aria-hidden="true" size={16} strokeWidth={1.8} />
+                Download .md
+              </a>
+            </div>
           ) : null}
         </article>
       </main>

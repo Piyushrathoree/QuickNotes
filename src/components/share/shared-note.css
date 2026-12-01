@@ -2,6 +2,7 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   color: var(--text);
   background: var(--canvas);
 }
@@ -9,7 +10,8 @@
 .shared-note-header,
 .shared-note-main,
 .shared-note-footer {
-  width: min(100% - 32px, 800px);
+  width: min(calc(100% - 32px), 1120px);
+  min-width: 0;
   margin-inline: auto;
 }
 
@@ -57,10 +59,13 @@
 
 .shared-note-main {
   flex: 1;
+  min-width: 0;
   padding-block: 26px 36px;
 }
 
 .shared-note-paper {
+  width: 100%;
+  min-width: 0;
   min-height: min(70vh, 660px);
   padding: clamp(24px, 6vw, 60px);
   border: 1px solid var(--border);
@@ -70,13 +75,16 @@
 }
 
 .shared-note-note-header {
+  width: 100%;
+  max-width: min(68ch, 34rem);
+  margin-inline: auto;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--rule);
   margin-bottom: 24px;
 }
 
 .shared-note-note-header h1 {
-  max-width: 20ch;
+  max-width: 32ch;
   margin: 0;
   color: var(--text);
   font-family: var(--write-font);
@@ -98,8 +106,10 @@
 }
 
 .shared-note-markdown {
-  max-width: 72ch;
+  width: 100%;
+  max-width: min(68ch, 34rem);
   min-width: 0;
+  margin-inline: auto;
   color: var(--text);
   font-family: var(--write-font);
   font-size: clamp(1rem, 1vw + 0.84rem, 1.12rem);
@@ -248,7 +258,7 @@
 
 .shared-note-table-scroll table {
   width: 100%;
-  min-width: 420px;
+  min-width: 560px;
   border-collapse: collapse;
   margin: 0;
   font-size: 0.92em;
@@ -304,6 +314,12 @@
   border-radius: var(--radius-sm);
 }
 
+.shared-note-note-actions {
+  width: 100%;
+  max-width: min(68ch, 34rem);
+  margin: 22px auto 0;
+}
+
 .shared-note-download-link {
   min-height: 38px;
   display: inline-flex;
@@ -312,7 +328,6 @@
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  margin-top: 22px;
   color: var(--text-secondary);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-size: 0.82rem;
@@ -350,12 +365,13 @@
   display: flex;
   min-height: min(62vh, 480px);
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
+  text-align: center;
 }
 
 .shared-note-not-found h1 {
-  max-width: 16ch;
+  max-width: 24ch;
   margin: 0;
   font-family: var(--write-font);
   font-size: clamp(2rem, 6vw, 2.6rem);
@@ -386,12 +402,6 @@
 }
 
 @media (max-width: 480px) {
-  .shared-note-header,
-  .shared-note-main,
-  .shared-note-footer {
-    width: min(100% - 24px, 800px);
-  }
-
   .shared-note-header {
     min-height: 68px;
   }
@@ -421,9 +431,6 @@
     margin-bottom: 22px;
   }
 
-  .shared-note-table-scroll table {
-    min-width: 380px;
-  }
 }
 
 @media (max-width: 350px) {

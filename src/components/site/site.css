@@ -1,27 +1,25 @@
-/* Shared header and footer for public pages. Colours come from the app's tokens, so they follow the theme. */
+/* Shared header and footer for public pages. Colours come from the app's theme tokens. */
 
-/* One page width for every public page: header, content and footer share the same left and right edges. */
 :root {
   --page-width: 1240px;
   --page-pad: max(16px, min(4vw, 56px));
 }
 
 .page-wrap {
+  box-sizing: border-box;
   width: 100%;
   max-width: var(--page-width);
   margin-inline: auto;
   padding-inline: var(--page-pad);
 }
 
-/* Reading text inside a wide page stays at a comfortable line length. */
+/* Keep reading text at a comfortable measure inside full-width page layouts. */
 .page-prose {
   max-width: 68ch;
 }
 
 .sf,
 .sh {
-  --sf-width: var(--page-width);
-  --sf-pad: var(--page-pad);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -42,6 +40,7 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 /* ---------------- Header ---------------- */
@@ -51,9 +50,9 @@
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--canvas) 82%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
+  background: color-mix(in srgb, var(--canvas) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .sh-inner {
@@ -61,24 +60,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  max-width: var(--sf-width);
-  margin: 0 auto;
-  padding: 12px var(--sf-pad);
+  padding-block: 12px;
+}
+
+.sh-logo {
+  flex: 0 0 auto;
 }
 
 .sh-nav {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 4px;
 }
 
 .sh-link {
-  white-space: nowrap;
   padding: 8px 12px;
   border-radius: 8px;
   color: var(--text-secondary);
   font-size: 0.9375rem;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .sh-link:hover {
@@ -89,27 +91,29 @@
 .sh-cta,
 .sf-cta {
   display: inline-flex;
+  min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  height: 40px;
-  padding: 0 16px;
+  padding-inline: 16px;
   border-radius: 10px;
   background: var(--primary);
   color: var(--on-accent);
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 1px 2px rgb(20 20 19 / 0.2);
-  transition: background-color 200ms ease;
+  white-space: nowrap;
+  box-shadow: var(--control-shadow);
+  text-shadow: var(--control-label-shadow);
+  transition: background-color 180ms ease;
 }
 
 .sh-cta {
-  white-space: nowrap;
   margin-left: 8px;
-  height: 38px;
   font-size: 0.875rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sh-cta, .sf-cta { min-height: 2.125rem; }
 }
 
 .sh-cta:hover,
@@ -126,15 +130,14 @@
 }
 
 .sf-inner {
-  max-width: var(--sf-width);
-  margin: 0 auto;
-  padding: clamp(40px, 6vw, 72px) var(--sf-pad) 28px;
+  padding-block: clamp(40px, 6vw, 72px) 28px;
 }
 
 .sf-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
-  gap: clamp(32px, 5vw, 80px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  align-items: start;
+  gap: clamp(36px, 5vw, 72px);
 }
 
 .sf-brand {
@@ -157,6 +160,10 @@
   gap: 28px 24px;
 }
 
+.sf-cols > section {
+  min-width: 0;
+}
+
 .sf-cols h2 {
   margin: 0 0 14px;
   color: var(--text);
@@ -164,7 +171,7 @@
   font-weight: 600;
 }
 
-.sf-cols ul {
+.sf-cols > section > ul {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -176,7 +183,9 @@
 .sf-cols a {
   color: var(--text-secondary);
   font-size: 0.9375rem;
+  line-height: 1.5;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .sf-cols a:hover,
@@ -212,19 +221,37 @@
   text-decoration: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   .sf-top {
     grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
   }
+}
 
+@media (max-width: 899px) {
   .sf-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 24px;
+  }
+
+  .sf-compare-section {
+    grid-column: 1 / -1;
+  }
+
+  .sf-cols .sf-compare-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
   }
 }
 
 @media (max-width: 640px) {
   .sh-hide {
     display: none;
+  }
+
+  .sf-bottom {
+    flex-direction: column;
   }
 }
 
@@ -233,8 +260,16 @@
     display: none;
   }
 
+  .sh-inner {
+    gap: 8px;
+  }
+
+  .sf-logo {
+    gap: 8px;
+  }
+
   .sh-cta {
     margin-left: 0;
-    padding: 0 12px;
+    padding-inline: 10px;
   }
 }

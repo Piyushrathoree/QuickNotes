@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { faqs } from "@/lib/faq";
 import { site } from "@/lib/site";
 import { aboutStructuredData } from "@/lib/structuredData";
@@ -45,32 +47,30 @@ const shortcuts: [string, string][] = [
   ["Enter (in the title)", "Jump to the note body"],
 ];
 
-const h2 = "mt-12 text-xl font-semibold tracking-tight text-foreground";
-const p = "mt-3 text-[15px] leading-7 text-secondary-foreground";
-const th = "border-b border-border px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground";
-const td = "border-b border-border px-3 py-2.5 align-top text-sm leading-6 text-secondary-foreground";
+const serif: CSSProperties = {
+  fontFamily: "var(--font-plex-serif), Georgia, serif",
+};
+
+const sectionClass = "mt-16 border-t border-border pt-10 sm:mt-20 sm:pt-12";
+const sectionHeading = "text-2xl font-normal leading-tight tracking-tight text-foreground sm:text-3xl";
+const tableHead =
+  "border-b border-border bg-sidebar px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground sm:px-4";
+const tableCell = "border-b border-border px-3 py-3 align-top text-sm leading-6 text-secondary-foreground sm:px-4";
+const textLink = "font-medium text-brand underline-offset-4 hover:underline";
+const primaryLink =
+  "inline-flex min-h-11 items-center justify-center rounded-[10px] bg-primary px-5 py-2 text-sm font-medium text-primary-foreground shadow-[var(--elev-xs)] outline-none transition-colors hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring";
+const secondaryLink =
+  "inline-flex min-h-11 items-center justify-center rounded-[10px] border border-border bg-pad px-5 py-2 text-sm font-medium text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring";
 
 export default function AboutPage() {
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground [&_.sh-inner_.sf-logo_span]:whitespace-nowrap">
       <JsonLd data={aboutStructuredData(faqs)} />
-      <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="rounded-md text-[15px] font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            {site.name}
-          </Link>
-          <Link
-            href="/write"
-            className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring"
-          >
-            Open the notepad
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main className="mx-auto max-w-3xl px-4 pb-20 pt-10 sm:px-6">
+      <main className="page-wrap pb-20 pt-8 sm:pt-12">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-          <ol className="flex gap-1.5">
+          <ol className="flex flex-wrap items-center gap-1.5">
             <li>
               <Link href="/" className="hover:text-foreground hover:underline">
                 {site.name}
@@ -83,139 +83,217 @@ export default function AboutPage() {
           </ol>
         </nav>
 
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          How to take notes online with Quick Notes
-        </h1>
-        <p className="mt-4 text-[17px] leading-8 text-secondary-foreground">
-          Quick Notes is a free, open source notes app for your web browser. Use it as an online scratchpad for a quick
-          note, a checklist, or a longer Markdown draft. You can start writing on a phone or computer without an account.
-        </p>
-
-        <h2 className={h2}>Write a quick note without signing up</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-7 text-secondary-foreground">
-          <li>
-            <Link href="/write" className="font-medium text-brand underline-offset-4 hover:underline">
-              Open Quick Notes
-            </Link>{" "}
-            and type a title or start writing in the body.
-          </li>
-          <li>Choose New note for a separate draft. Your recent notes are listed in the sidebar.</li>
-          <li>Use the download button to keep a copy as a Markdown (.md) or plain text (.txt) file.</li>
-        </ol>
-        <p className={p}>
-          Guest edits are saved in the browser on that device. Export anything you want to keep before clearing browser data.
-        </p>
-
-        <h2 className={h2}>Save across devices or share a note by link</h2>
-        <p className={p}>
-          With a free account, press Save to store the current note in the cloud. To let someone read a saved note, open
-          Share and turn on the view-only link. You can turn the link off from the same menu.
-        </p>
-
-        <h2 className={h2}>What you can do</h2>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {site.features.map((feature) => (
-            <li key={feature} className="rounded-xl border border-border bg-pad px-4 py-3 text-sm leading-6 text-secondary-foreground">
-              {feature}
-            </li>
-          ))}
-        </ul>
-
-        <h2 className={h2}>Make checklists and format notes with live Markdown</h2>
-        <p className={p}>
-          Start a line with <code>- [ ]</code> and a space to make a checklist item you can tick. Start with{" "}
-          <code>##</code> and a space for a heading. Formatting appears as you type, and the note is still saved as
-          plain Markdown text.
-        </p>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-pad">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr>
-                <th scope="col" className={th}>Type</th>
-                <th scope="col" className={th}>You get</th>
-              </tr>
-            </thead>
-            <tbody>
-              {markdown.map(([type, result]) => (
-                <tr key={type}>
-                  <td className={`${td} whitespace-nowrap font-mono text-[13px] text-foreground`}>{type}</td>
-                  <td className={td}>{result}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <h2 id="shortcuts" className={h2}>Keyboard shortcuts</h2>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-border bg-pad">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr>
-                <th scope="col" className={th}>Keys</th>
-                <th scope="col" className={th}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shortcuts.map(([keys, action]) => (
-                <tr key={keys}>
-                  <td className={`${td} whitespace-nowrap font-medium text-foreground`}>{keys}</td>
-                  <td className={td}>{action}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <h2 className={h2}>Frequently asked questions</h2>
-        <div className="mt-2">
-          {faqs.map((faq) => (
-            <section key={faq.question} className="border-b border-border py-5">
-              <h3 className="text-base font-semibold text-foreground">{faq.question}</h3>
-              <p className="mt-2 text-[15px] leading-7 text-secondary-foreground">{faq.answer}</p>
-            </section>
-          ))}
-        </div>
-
-        <h2 className={h2}>Connect your AI assistant</h2>
-        <p className={p}>
-          Signed-in users can connect Claude, Cursor and other MCP clients to their cloud notes with a scoped personal access token. Read the{" "}
-          <Link href="/mcp" className="font-medium text-brand underline-offset-4 hover:underline">
-            MCP server setup guide
-          </Link>
-          , or{" "}
-          <Link href="/connect" className="font-medium text-brand underline-offset-4 hover:underline">
-            create a token
-          </Link>
-          . OAuth sign-in is planned; clients that require OAuth are not supported yet.
-        </p>
-
-        <h2 className={h2}>Compare note-taking apps</h2>
-        <p className={p}>
-          See how Quick Notes fits alongside other tools for browser drafts, sharing by link, and organizing a knowledge base. Read the{" "}
-          <Link href="/compare" className="font-medium text-brand underline-offset-4 hover:underline">
-            comparison with Notes.io, QuickNote.io, Notion, and Obsidian
-          </Link>
-          .
-        </p>
-
-        <h2 className={h2}>Open source</h2>
-        <p className={p}>
-          Quick Notes is free and open source under the MIT license. The code is on{" "}
-          <a href={site.repo} className="font-medium text-brand underline-offset-4 hover:underline" rel="noopener">
-            GitHub
-          </a>
-          .
-        </p>
-
-        <div className="mt-12">
-          <Link
-            href="/write"
-            className="inline-flex h-11 items-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground outline-none transition-colors duration-150 hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring"
+        <header className="mt-7 sm:mt-9">
+          <h1
+            className="max-w-4xl text-4xl font-normal leading-[1.06] tracking-tight text-foreground sm:text-5xl lg:text-6xl"
+            style={serif}
           >
-            Start writing — it&apos;s free
-          </Link>
-        </div>
+            How to take notes online with Quick Notes
+          </h1>
+          <p className="page-prose mt-5 text-base leading-7 text-secondary-foreground sm:text-[17px] sm:leading-8">
+            Quick Notes is a free, open source notes app for your web browser. Use it as an online scratchpad for a quick
+            note, a checklist, or a longer Markdown draft. You can start writing on a phone or computer without an account.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/write" className={primaryLink}>
+              Open the notepad
+            </Link>
+            <a href="#how-it-works" className={secondaryLink}>
+              See how it works
+            </a>
+          </div>
+        </header>
+
+        <section aria-labelledby="features-heading" className={sectionClass}>
+          <h2 id="features-heading" className={sectionHeading} style={serif}>
+            What you can do
+          </h2>
+          <p className="page-prose mt-3 text-[15px] leading-7 text-secondary-foreground">
+            Start with a blank note, then keep it local or save it to your account when you need more.
+          </p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {site.features.map((feature) => (
+              <li
+                key={feature}
+                className="min-w-0 rounded-[10px] border border-border bg-pad px-4 py-4 text-sm leading-6 text-secondary-foreground shadow-[var(--elev-xs)] sm:px-5"
+              >
+                {feature}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="how-it-works" aria-labelledby="how-heading" className={sectionClass}>
+          <h2 id="how-heading" className={sectionHeading} style={serif}>
+            How it works
+          </h2>
+          <ol className="mt-6 grid gap-4 lg:grid-cols-3">
+            <li className="min-w-0 rounded-[10px] border border-border bg-pad p-5 sm:p-6">
+              <h3 className="text-base font-semibold text-foreground">Write a note</h3>
+              <p className="mt-2 text-sm leading-6 text-secondary-foreground">
+                <Link href="/write" className={textLink}>
+                  Open Quick Notes
+                </Link>{" "}
+                and type a title or start in the body. Choose New note for a separate draft; your recent notes appear in
+                the sidebar.
+              </p>
+              <p className="mt-3 text-sm leading-6 text-secondary-foreground">
+                Guest edits are saved in the browser on that device. Export anything you want to keep before clearing
+                browser data.
+              </p>
+            </li>
+            <li className="min-w-0 rounded-[10px] border border-border bg-pad p-5 sm:p-6">
+              <h3 className="text-base font-semibold text-foreground">Format as you type</h3>
+              <p className="mt-2 text-sm leading-6 text-secondary-foreground">
+                Use live Markdown for lists, checklists, headings, code blocks and more. Formatting appears as you type,
+                while the note remains plain Markdown text.
+              </p>
+            </li>
+            <li className="min-w-0 rounded-[10px] border border-border bg-pad p-5 sm:p-6">
+              <h3 className="text-base font-semibold text-foreground">Save or share when ready</h3>
+              <p className="mt-2 text-sm leading-6 text-secondary-foreground">
+                Download a Markdown (.md) or plain text (.txt) copy. With a free account, press Save to store the current
+                note in the cloud and open it on another device.
+              </p>
+              <p className="mt-3 text-sm leading-6 text-secondary-foreground">
+                To let someone read a saved note, open Share and turn on the view-only link. You can turn it off from the
+                same menu.
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="markdown-heading" className={sectionClass}>
+          <h2 id="markdown-heading" className={sectionHeading} style={serif}>
+            Markdown shortcuts
+          </h2>
+          <p className="page-prose mt-3 text-[15px] leading-7 text-secondary-foreground">
+            Start a line with <code className="rounded bg-sidebar px-1 py-0.5 font-mono text-[0.9em]">- [ ]</code> and a
+            space to make a checklist item you can tick. Start with{" "}
+            <code className="rounded bg-sidebar px-1 py-0.5 font-mono text-[0.9em]">##</code> and a space for a heading.
+            Formatting appears as you type.
+          </p>
+          <div className="mt-5 overflow-hidden rounded-[10px] border border-border bg-pad shadow-[var(--elev-xs)]">
+            <table className="w-full table-fixed border-collapse">
+              <caption className="sr-only">Markdown syntax and the formatting it creates</caption>
+              <colgroup>
+                <col className="w-[34%] sm:w-[30%]" />
+                <col />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" className={tableHead}>
+                    Type
+                  </th>
+                  <th scope="col" className={tableHead}>
+                    You get
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {markdown.map(([type, result]) => (
+                  <tr key={type}>
+                    <td className={`${tableCell} break-words font-mono text-[12px] text-foreground sm:text-[13px]`}>
+                      {type}
+                    </td>
+                    <td className={tableCell}>{result}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="shortcuts" aria-labelledby="shortcuts-heading" className={sectionClass}>
+          <h2 id="shortcuts-heading" className={sectionHeading} style={serif}>
+            Keyboard shortcuts
+          </h2>
+          <div className="mt-5 overflow-hidden rounded-[10px] border border-border bg-pad shadow-[var(--elev-xs)]">
+            <table className="w-full table-fixed border-collapse">
+              <caption className="sr-only">Quick Notes keyboard shortcuts and their actions</caption>
+              <colgroup>
+                <col className="w-[38%] sm:w-[30%]" />
+                <col />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" className={tableHead}>
+                    Keys
+                  </th>
+                  <th scope="col" className={tableHead}>
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {shortcuts.map(([keys, action]) => (
+                  <tr key={keys}>
+                    <td className={`${tableCell} break-words font-medium text-foreground`}>{keys}</td>
+                    <td className={tableCell}>{action}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="faq-heading" className={sectionClass}>
+          <h2 id="faq-heading" className={sectionHeading} style={serif}>
+            Frequently asked questions
+          </h2>
+          <div className="mt-5 border-t border-border">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group border-b border-border py-4">
+                <summary className="cursor-pointer rounded-sm py-1 text-base font-semibold text-foreground outline-none marker:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                  {faq.question}
+                </summary>
+                <p className="page-prose mt-3 text-[15px] leading-7 text-secondary-foreground">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="more-heading" className={sectionClass}>
+          <h2 id="more-heading" className={sectionHeading} style={serif}>
+            Keep exploring
+          </h2>
+          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+            <li className="min-w-0 rounded-[10px] border border-border bg-pad p-5 shadow-[var(--elev-xs)]">
+              <h3 className="text-base font-semibold text-foreground">Compare note-taking apps</h3>
+              <p className="mt-2 text-sm leading-6 text-secondary-foreground">
+                See how Quick Notes compares with Notes.io, QuickNote.io, Notion and Obsidian for browser drafts,
+                sharing by link and organizing a knowledge base.
+              </p>
+              <Link href="/compare" className={`${textLink} mt-4 inline-flex`}>
+                Browse comparisons
+              </Link>
+            </li>
+            <li className="min-w-0 rounded-[10px] border border-border bg-pad p-5 shadow-[var(--elev-xs)]">
+              <h3 className="text-base font-semibold text-foreground">Connect an AI assistant</h3>
+              <p className="mt-2 text-sm leading-6 text-secondary-foreground">
+                Signed-in users can connect Claude, Cursor and other MCP clients to their cloud notes with a scoped
+                personal access token.
+              </p>
+              <Link href="/mcp" className={`${textLink} mt-4 inline-flex`}>
+                Read the MCP setup guide
+              </Link>
+            </li>
+            <li className="min-w-0 rounded-[10px] border border-border bg-pad p-5 shadow-[var(--elev-xs)]">
+              <h3 className="text-base font-semibold text-foreground">Free and open source</h3>
+              <p className="mt-2 text-sm leading-6 text-secondary-foreground">
+                Quick Notes is open source under the MIT license. The code is on GitHub.
+              </p>
+              <a href={site.repo} className={`${textLink} mt-4 inline-flex`} rel="noopener">
+                View the source
+              </a>
+            </li>
+          </ul>
+          <p className="mt-5 text-sm leading-6 text-secondary-foreground">
+            Ready to connect? <Link href="/connect" className={textLink}>Create a token</Link> for your AI client.
+          </p>
+        </section>
       </main>
+
       <SiteFooter />
     </div>
   );

@@ -55,7 +55,7 @@ export function ExportMenu({ content }: ExportMenuProps) {
           title="Download note as a file"
           aria-label="Save note as a file"
           aria-disabled={empty || undefined}
-          className="pointer-events-auto pad-export grid shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-150 hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground"
+          className="pointer-events-auto pad-export grid shrink-0 place-items-center rounded-[10px] text-muted-foreground outline-none transition-colors duration-150 hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground"
         >
           <Icon icon={Download04Icon} />
         </button>
@@ -75,7 +75,7 @@ export function ExportMenu({ content }: ExportMenuProps) {
               type="button"
               data-export-item
               onClick={() => save(option.format)}
-              className="flex w-full flex-col items-start rounded-lg px-2 py-1.5 text-left outline-none transition-colors duration-150 hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full flex-col items-start rounded-[10px] px-2 py-1.5 text-left outline-none transition-colors duration-150 hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="text-sm font-medium text-foreground">{option.label}</span>
               <span className="text-xs text-muted-foreground">{option.description}</span>

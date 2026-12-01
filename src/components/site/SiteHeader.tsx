@@ -7,8 +7,8 @@ import "./site.css";
 export function SiteHeader() {
   return (
     <header className="sh">
-      <div className="sh-inner">
-        <Link href="/" className="sf-logo">
+      <div className="sh-inner page-wrap">
+        <Link href="/" className="sf-logo sh-logo">
           <LogoMark size={28} tile="var(--logo-tile)" />
           <span>Quick Notes</span>
         </Link>

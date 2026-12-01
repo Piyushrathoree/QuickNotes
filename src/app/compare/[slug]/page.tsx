@@ -49,7 +49,7 @@ export default async function ComparisonPage({ params }: PageProps) {
       <JsonLd data={compareStructuredData(comparison)} />
       <SiteHeader />
 
-      <main className="mx-auto max-w-4xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+      <main className="page-wrap cmp-main">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex flex-wrap gap-1.5">
             <li>
@@ -70,9 +70,9 @@ export default async function ComparisonPage({ params }: PageProps) {
           </ol>
         </nav>
 
-        <h1 className="cmp-serif mt-6 text-4xl leading-[1.08] sm:text-5xl">Quick Notes vs {comparison.name}</h1>
-        <p className="mt-5 max-w-2xl text-[17px] leading-8 text-secondary-foreground">{comparison.summary}</p>
-        <p className="mt-3 max-w-2xl text-[17px] leading-8 text-secondary-foreground">
+        <h1 className="cmp-serif cmp-title mt-6 text-4xl leading-[1.08] sm:text-5xl">Quick Notes vs {comparison.name}</h1>
+        <p className="page-prose mt-5 text-[17px] leading-8 text-secondary-foreground">{comparison.summary}</p>
+        <p className="page-prose mt-3 text-[17px] leading-8 text-secondary-foreground">
           Quick Notes is a free notepad that opens to a blank page. It formats Markdown as you type, saves guest notes in your
           browser, and needs no sign-up. Here is where each one fits.
         </p>
@@ -81,7 +81,7 @@ export default async function ComparisonPage({ params }: PageProps) {
           <h2 id="pick-heading" className="cmp-serif text-2xl sm:text-3xl">
             Which one should you pick?
           </h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="cmp-picks mt-6">
             <div className="cmp-pick cmp-pick-quick">
               <h3>Pick Quick Notes if</h3>
               <ul>
@@ -105,7 +105,7 @@ export default async function ComparisonPage({ params }: PageProps) {
           <h2 id="side-heading" className="cmp-serif text-2xl sm:text-3xl">
             Side by side
           </h2>
-          <div className="mt-6">
+          <div className="cmp-table-wrap mt-6">
             <table className="cmp-table">
               <caption>Quick Notes compared with {comparison.name}</caption>
               <thead>
@@ -130,7 +130,7 @@ export default async function ComparisonPage({ params }: PageProps) {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm leading-6 text-muted-foreground">
+          <p className="page-prose mt-4 text-sm leading-6 text-muted-foreground">
             What we say about {comparison.name} comes from its own pages, listed below, as last checked on {prettyDate}. Products
             change, so check {comparison.name}&apos;s site for the latest. Where its pages don&apos;t say, we haven&apos;t guessed.
           </p>
@@ -140,11 +140,11 @@ export default async function ComparisonPage({ params }: PageProps) {
           <h2 id="faq-heading" className="cmp-serif text-2xl sm:text-3xl">
             Common questions
           </h2>
-          <div className="mt-4">
+          <div className="cmp-faq-grid mt-6">
             {comparison.faq.map((item) => (
-              <section key={item.question} className="border-b border-border py-5">
+              <section key={item.question} className="cmp-faq">
                 <h3 className="text-base font-semibold">{item.question}</h3>
-                <p className="mt-2 text-[15px] leading-7 text-secondary-foreground">{item.answer}</p>
+                <p className="page-prose mt-2 text-[15px] leading-7 text-secondary-foreground">{item.answer}</p>
               </section>
             ))}
           </div>
@@ -154,7 +154,7 @@ export default async function ComparisonPage({ params }: PageProps) {
           <h2 id="sources-heading" className="text-base font-semibold">
             Sources
           </h2>
-          <ul className="mt-3 flex flex-col gap-1.5 text-sm">
+          <ul className="cmp-sources mt-4 text-sm">
             {comparison.sources.map((source) => (
               <li key={source.url}>
                 <a href={source.url} rel="noopener noreferrer" className="font-medium text-brand underline-offset-4 hover:underline">
@@ -165,19 +165,18 @@ export default async function ComparisonPage({ params }: PageProps) {
           </ul>
         </section>
 
-        <section className="mt-16 rounded-2xl border border-border bg-pad px-6 py-8 sm:px-10">
-          <h2 className="cmp-serif text-2xl sm:text-3xl">Try it in a few seconds</h2>
-          <p className="mt-3 max-w-xl text-[15px] leading-7 text-secondary-foreground">
-            Open the notepad and start typing. Nothing to install, no account to make.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link
-              href="/write"
-              className="inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
+        <section className="cmp-cta mt-16">
+          <div className="cmp-cta-copy">
+            <h2 className="cmp-serif text-2xl sm:text-3xl">Try it in a few seconds</h2>
+            <p className="page-prose mt-3 text-[15px] leading-7 text-secondary-foreground">
+              Open the notepad and start typing. Nothing to install, no account to make.
+            </p>
+          </div>
+          <div className="cmp-cta-actions">
+            <Link href="/write" className="cmp-button">
               Open the notepad
             </Link>
-            <Link href="/compare" className="text-sm font-medium text-brand underline-offset-4 hover:underline">
+            <Link href="/compare" className="cmp-secondary-link">
               See all comparisons
             </Link>
           </div>
@@ -185,13 +184,10 @@ export default async function ComparisonPage({ params }: PageProps) {
 
         <nav aria-label="Other comparisons" className="mt-12">
           <h2 className="text-base font-semibold">Compare with another app</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="cmp-chips mt-3">
             {others.map((item) => (
               <li key={item.slug}>
-                <Link
-                  href={`/compare/${item.slug}`}
-                  className="inline-flex h-9 items-center rounded-lg border border-border bg-pad px-3 text-sm text-secondary-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-                >
+                <Link href={`/compare/${item.slug}`} className="cmp-chip">
                   vs {item.name}
                 </Link>
               </li>

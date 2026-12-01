@@ -36,13 +36,13 @@ export function DeleteNoteDialog({ note, onCancel, onConfirm }: DeleteNoteDialog
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button type="button" variant="outline" className="h-10 sm:h-9" onClick={onCancel}>
+          <Button type="button" variant="outline" className="h-11 sm:h-9" onClick={onCancel}>
             Cancel
           </Button>
           <Button
             type="button"
             variant="destructive"
-            className="h-10 sm:h-9"
+            className="h-11 sm:h-9"
             onClick={() => note && onConfirm(note.id)}
           >
             Delete

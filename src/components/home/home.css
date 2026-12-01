@@ -134,7 +134,8 @@ html.lenis body {
 .lx-btn-solid {
   background: var(--primary);
   color: var(--on-accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(20 20 19 / 0.2), 0 6px 16px -8px rgb(20 20 19 / 0.35);
+  box-shadow: var(--control-shadow);
+  text-shadow: var(--control-label-shadow);
 }
 
 .lx-btn-solid:hover {
@@ -149,7 +150,8 @@ html.lenis body {
   border-color: var(--border);
   background: var(--pad);
   color: var(--ink);
-  box-shadow: var(--elev-xs);
+  box-shadow: var(--control-shadow);
+  text-shadow: var(--control-label-shadow);
 }
 
 .lx-btn-line:hover {
@@ -1104,6 +1106,12 @@ html.lenis body {
     padding: 0 32px;
     font-size: 1.1rem;
   }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lx-btn, .lx-header .lx-btn-solid { height: 36px; }
+  .lx-btn-big { height: 42px; }
+  .lx-btn-huge { height: 46px; }
 }
 
 @media (max-width: 520px) {

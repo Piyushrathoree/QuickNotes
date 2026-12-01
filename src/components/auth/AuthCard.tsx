@@ -32,7 +32,7 @@ export const authInputClass =
   "w-full rounded-[12px] border border-border bg-background px-3.5 text-base text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus:border-ring focus:ring-[3px] focus:ring-ring/35 aria-invalid:border-destructive aria-invalid:focus:ring-destructive/25 disabled:opacity-60 [.auth-enter_&]:rounded-[10px] [.auth-enter_&]:bg-pad";
 
 export const authActionClass =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-foreground px-4 text-base font-medium text-background outline-none transition-colors duration-150 hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "control-label inline-flex h-10 w-full items-center justify-center shadow-(--control-shadow) pointer-coarse:h-11 gap-2 rounded-[10px] bg-foreground px-4 text-base font-medium text-background outline-none transition-colors duration-150 hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export const authLinkClass =
   "rounded-sm underline-offset-4 outline-none transition-colors hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/35";
