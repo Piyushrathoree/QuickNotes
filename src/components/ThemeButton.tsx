@@ -10,14 +10,14 @@ import { cn } from "@/lib/utils";
 
 let activeThemeTransition: ViewTransition | undefined;
 
-function applyThemeWithFade(theme: "light" | "dark", updatePrefs: ReturnType<typeof usePrefs>["updatePrefs"]) {
+function applyThemeWithFade(theme: "light" | "dark", updatePrefs: ReturnType<typeof usePrefs>["updatePrefs"], animate = true) {
   const root = document.documentElement;
   const commitTheme = () => {
     updatePrefs({ theme });
     applyTheme(theme);
   };
 
-  if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!animate || !document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     activeThemeTransition?.skipTransition();
     activeThemeTransition = undefined;
     root.classList.remove("theme-crossfade");
@@ -41,14 +41,14 @@ function applyThemeWithFade(theme: "light" | "dark", updatePrefs: ReturnType<typ
 }
 
 /** Light ⇄ dark toggle. The icon shows the current mode, and the label names the action. */
-export function ThemeButton({ className }: { className?: string }) {
+export function ThemeButton({ className, animate = true }: { className?: string; animate?: boolean }) {
   const { prefs, updatePrefs } = usePrefs();
   const isDark = prefs.theme === "dark";
   const next = isDark ? "light" : "dark";
   const label = `Switch to ${next} theme`;
 
   function toggle() {
-    applyThemeWithFade(next, updatePrefs);
+    applyThemeWithFade(next, updatePrefs, animate);
   }
 
   return (
@@ -59,7 +59,7 @@ export function ThemeButton({ className }: { className?: string }) {
 }
 
 /**
- * "Theme" row for the account menu: one tap flips between light and dark. The sun | moon pill on the right shows the
+ * "Theme" row for the appearance settings: one tap flips between light and dark. The sun | moon pill on the right shows the
  * mode in effect; its thumb slides to the active side. Same prefs and applyTheme as ThemeButton.
  */
 export function ThemeRow() {
@@ -77,7 +77,6 @@ export function ThemeRow() {
       role="switch"
       aria-checked={isDark}
       aria-label="Dark theme"
-      data-menu-item
       onClick={toggle}
       className="flex h-10 w-full items-center justify-between rounded-[10px] px-2.5 text-left text-sm text-secondary-foreground outline-none transition-colors duration-150 hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
     >

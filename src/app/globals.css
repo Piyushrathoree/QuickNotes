@@ -222,8 +222,7 @@ body {
     visibility 220ms;
 }
 
-/* New note: a soft boxed row, 40px tall, full width. Collapsed it becomes a 36px square centred in the 40px icon
-   column (2px margin), so its icon sits where the rail's other icons sit. */
+/* The full-width New note action becomes a centred 36px button when the sidebar is collapsed. */
 .sb-new {
   width: 100%;
   margin-left: 0;
@@ -248,6 +247,10 @@ html[data-sidebar="collapsed"] .sb-aside .sb-fade {
   opacity: 0;
   transform: translateX(-6px);
   visibility: hidden;
+}
+
+html[data-sidebar="collapsed"] .sb-aside .sb-appearance {
+  display: none;
 }
 
 html[data-sidebar="collapsed"] .sb-aside .sb-new {

@@ -15,9 +15,7 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons";
 import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
-import { WritingTypeRows } from "@/components/FontPopover";
 import { Icon } from "@/components/Icon";
-import { ThemeRow } from "@/components/ThemeButton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -77,7 +75,7 @@ interface AccountMenuProps {
 }
 
 /**
- * The profile menu: a compact list (header, sign-in for guests, writing font, theme, help, and for signed-in users
+ * The profile menu: a compact list (header, sign-in for guests, help, and for signed-in users
  * change password and sign out). It renders in a portal, so the sidebar's overflow never clips it. Dialogs sit
  * outside the popover so they outlive it.
  */
@@ -109,14 +107,12 @@ function AccountMenu({ user, side, align, children }: AccountMenuProps) {
     void performSignOut();
   }
 
-  // Up/Down/Home/End move between the visible rows. Rows inside a collapsed list are inert, so they are skipped.
+  // Up/Down/Home/End move between the account actions.
   function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.defaultPrevented) return;
     const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
     if (!keys.includes(event.key)) return;
-    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>("[data-menu-item]") ?? []).filter(
-      (item) => item.closest("[inert]") === null,
-    );
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>("[data-menu-item]") ?? []);
     if (items.length === 0) return;
     event.preventDefault();
     const current = items.indexOf(document.activeElement as HTMLElement);
@@ -182,11 +178,6 @@ function AccountMenu({ user, side, align, children }: AccountMenuProps) {
                 </Link>
               </div>
             )}
-
-            <div role="separator" className="mx-2 my-1.5 h-px bg-border" />
-
-            <WritingTypeRows />
-            <ThemeRow />
 
             <div role="separator" className="mx-2 my-1.5 h-px bg-border" />
 

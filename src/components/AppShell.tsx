@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
-import { Menu01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon, NoteEditIcon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
 import { applyFont, applySize, applyTheme } from "@/components/appearance";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { DeleteNoteDialog } from "@/components/DeleteNoteDialog";
@@ -11,10 +11,9 @@ import { Icon } from "@/components/Icon";
 import { NotesSidebar } from "@/components/NotesSidebar";
 import { SaveButton } from "@/components/SaveButton";
 import { SharePopover, useShareController } from "@/components/share/SharePopover";
-import { ThemeButton } from "@/components/ThemeButton";
 import { iconButtonClass } from "@/components/styles";
 import { WritingPad, type WritingPadHandle } from "@/components/WritingPad";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { site } from "@/lib/site";
 import { readUiPrefs, usePrefs } from "@/lib/store/prefs";
 import { useNoteStore } from "@/lib/store/useNoteStore";
@@ -37,6 +36,7 @@ export function AppShell() {
   const hydrated = useHydrated();
   const padRef = useRef<WritingPadHandle>(null);
   const asideRef = useRef<HTMLElement>(null);
+  const notesButtonRef = useRef<HTMLButtonElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   // Radix would return focus to the menu button after the sheet closes. After a pick, send it to the pad instead.
   const pickedFromSheet = useRef(false);
@@ -123,10 +123,9 @@ export function AppShell() {
       !sidebarOpen &&
       aside &&
       active instanceof HTMLElement &&
-      aside.contains(active) &&
-      !active.matches('[aria-controls="notes-sidebar"]')
+      aside.contains(active)
     ) {
-      aside.querySelector<HTMLElement>('[aria-controls="notes-sidebar"]')?.focus();
+      aside.querySelector<HTMLElement>('[aria-label="Expand sidebar"]')?.focus();
     }
   }, [hydrated, sidebarOpen]);
 
@@ -214,18 +213,19 @@ export function AppShell() {
         {/* Phone top bar. The pad scrolls underneath, so the bar stays put without sticky positioning. */}
         <header className="shell-phone-only shrink-0 flex-col border-b border-border bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <div className="flex h-14 items-center gap-1 pr-2 pl-1 landscape:h-12">
-            <button type="button" onClick={() => setSheetOpen(true)} aria-label="Open notes" className={barButtonClass}>
-              <Icon icon={Menu01Icon} />
+            <button ref={notesButtonRef} type="button" onClick={() => setSheetOpen(true)} aria-label="Open notes"
+              aria-haspopup="dialog" aria-expanded={sheetOpen} className={cn(barButtonClass, "border border-border bg-sidebar/55")}>
+              <Icon icon={SidebarLeftIcon} />
             </button>
-            <ThemeButton className={barButtonClass} />
             <span className="flex min-w-0 flex-1 items-center gap-2 pl-0.5 text-[15px] font-semibold tracking-[-0.01em] text-foreground select-none">
               <LogoMark size={24} tile="var(--logo-tile)" className="shrink-0" />
               <span className="truncate">Quick Notes</span>
             </span>
             <SaveButton store={store} compact />
             <SharePopover store={store} controller={shareController} compact />
-            <button type="button" onClick={newNote} aria-label="New note" className={cn(barButtonClass, "text-brand")}>
-              <Icon icon={PencilEdit02Icon} />
+            <button type="button" onClick={newNote} aria-label="New note" className="control-label inline-flex h-11 shrink-0 items-center gap-1 rounded-lg bg-primary shadow-(--control-shadow) px-2.5 text-sm font-semibold text-primary-foreground outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring">
+              <Icon icon={NoteEditIcon} className="size-4 shrink-0" />
+              <span>New</span>
             </button>
           </div>
         </header>
@@ -241,23 +241,27 @@ export function AppShell() {
           showCloseButton={false}
           onSwipeClose={() => setSheetOpen(false)}
           onCloseAutoFocus={(event) => {
-            if (!pickedFromSheet.current) return;
             event.preventDefault();
+            if (!pickedFromSheet.current) {
+              notesButtonRef.current?.focus();
+              return;
+            }
             pickedFromSheet.current = false;
             focusPad();
           }}
           className="gap-0 bg-sidebar p-0"
         >
           <SheetHeader className="sr-only">
-            <SheetDescription>Your notes. Pick one to open it.</SheetDescription>
+            <SheetDescription>Open a note or adjust your writing appearance.</SheetDescription>
           </SheetHeader>
-          {/* The theme toggle is also available while the drawer is open. */}
           <div className="flex h-12 shrink-0 items-center gap-1 pr-2.5 pl-4">
             <SheetTitle className="flex min-w-0 flex-1 items-center gap-2 text-[15px] font-semibold tracking-[-0.01em] select-none">
               <LogoMark size={24} tile="var(--logo-tile)" className="shrink-0" />
               <span className="truncate">Quick Notes</span>
             </SheetTitle>
-            <ThemeButton />
+            <SheetClose type="button" aria-label="Close notes" className={barButtonClass}>
+              <Icon icon={Cancel01Icon} />
+            </SheetClose>
           </div>
           <NotesSidebar
             notes={store.notes}

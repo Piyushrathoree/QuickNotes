@@ -1,12 +1,13 @@
 "use client";
 
 import { memo, useSyncExternalStore } from "react";
-import { PencilEdit02Icon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
+import { NoteEditIcon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
 import { AccountArea } from "@/components/AccountArea";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { Icon } from "@/components/Icon";
 import { NoteList } from "@/components/NoteList";
 import { ThemeButton } from "@/components/ThemeButton";
+import { WritingSettings } from "@/components/WritingSettings";
 import { iconButtonClass } from "@/components/styles";
 import { cn } from "@/lib/utils";
 import type { NoteSummary } from "@/lib/types";
@@ -79,7 +80,6 @@ export const NotesSidebar = memo(function NotesSidebar({
               Quick Notes
             </span>
           </span>
-          <ThemeButton className="sb-fade" />
           <button
             type="button"
             onClick={onToggle}
@@ -106,10 +106,10 @@ export const NotesSidebar = memo(function NotesSidebar({
           onClick={onNewNote}
           aria-label="New note"
           title={shortcuts.newNote ? `New note (${shortcuts.newNote})` : "New note"}
-          className="sb-new flex h-10 items-center overflow-hidden rounded-[10px] bg-brand-soft text-left text-sm font-medium whitespace-nowrap text-foreground outline-none transition-[background-color,width,margin] duration-150 hover:bg-brand-soft-hover focus-visible:ring-2 focus-visible:ring-ring"
+          className="sb-new control-label flex h-9 shadow-(--control-shadow) items-center overflow-hidden rounded-lg border border-border bg-pad text-left text-sm font-semibold whitespace-nowrap text-foreground outline-none hover:bg-canvas focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar pointer-coarse:h-11"
         >
           <span className="grid size-9 shrink-0 place-items-center">
-            <Icon icon={PencilEdit02Icon} className="text-brand" />
+            <Icon icon={NoteEditIcon} />
           </span>
           <span className="sb-fade min-w-0 flex-1 truncate">New note</span>
         </button>
@@ -121,6 +121,10 @@ export const NotesSidebar = memo(function NotesSidebar({
 
       <div className="sb-fade sb-inset min-h-0 flex-1 overflow-y-auto pb-2">
         <NoteList notes={notes} activeId={activeId} ready={ready} onPick={onPick} onDelete={onDelete} />
+      </div>
+
+      <div className="sb-fade sb-appearance sb-inset shrink-0 border-t border-border">
+        <WritingSettings />
       </div>
 
       {/* One profile row pinned to the bottom, with a hairline above and an 8px inset. Expanded: the account row.
