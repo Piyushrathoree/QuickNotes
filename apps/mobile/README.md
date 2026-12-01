@@ -57,7 +57,7 @@ EXPO_PUBLIC_API_ORIGIN=https://www.quicknotes.site pnpm --filter @quicknotes/mob
 
 Load `QUICKNOTES_ANDROID_KEYSTORE` (absolute path), `QUICKNOTES_ANDROID_KEY_ALIAS`, `QUICKNOTES_ANDROID_STORE_PASSWORD`, and `QUICKNOTES_ANDROID_KEY_PASSWORD` into the build environment before running the commands. Keep signing credentials outside Git. The APK is `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`. Verify it with `apksigner verify --print-certs` and record the file's SHA-256, package ID, version, and source commit. Increase `android.versionCode` for each in-place update and sign it with the same key.
 
-The build command regenerates the Android project with `expo prebuild --clean`. Install the verified `quicknote.apk` on a phone before publishing it as a GitHub release asset. To enable the website download, set `QUICKNOTES_ANDROID_APK_URL` to the published HTTPS asset URL and redeploy the web app.
+The build command regenerates the Android project with `expo prebuild --clean`. Install the verified `quicknote.apk` on a phone before publishing it as a GitHub release asset. The landing page downloads `quicknote.apk` from the latest GitHub release by default. Set `QUICKNOTES_ANDROID_APK_URL` to another HTTPS APK asset URL only if you want to host the download elsewhere, then redeploy the web app.
 
 ## Local verification
 

@@ -97,9 +97,9 @@ export function GetAppButton({ apkUrl, className, children }: GetAppButtonProps)
           <div className="lx-get-apk">
             <span>
               <b>Android app (APK)</b>
-              <small>In testing. The direct download arrives with the signed release.</small>
+              <small>The direct APK download is temporarily unavailable. You can still install the web app above.</small>
             </span>
-            <span className="lx-get-badge">Soon</span>
+            <span className="lx-get-badge">Unavailable</span>
           </div>
         </DialogContent>
       </Dialog>

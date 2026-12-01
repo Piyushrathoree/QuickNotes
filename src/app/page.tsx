@@ -11,12 +11,16 @@ export const metadata: Metadata = {
   openGraph: { url: "/" },
 };
 
-/** A signed APK on HTTPS enables the direct Android download. Without one the buttons show the install options. */
+const LATEST_ANDROID_APK =
+  "https://github.com/Piyushrathoree/QuickNotes/releases/latest/download/quicknote.apk";
+
+/** Use the latest signed GitHub release unless a deployment provides another HTTPS APK URL. */
 function androidDownload(): string | null {
-  const url = URL.parse(process.env.QUICKNOTES_ANDROID_APK_URL?.trim() ?? "");
+  const configuredUrl = process.env.QUICKNOTES_ANDROID_APK_URL?.trim();
+  const url = URL.parse(configuredUrl || LATEST_ANDROID_APK);
   return url?.protocol === "https:" && !url.username && !url.password && url.pathname.toLowerCase().endsWith(".apk")
     ? url.href
-    : null;
+    : LATEST_ANDROID_APK;
 }
 
 export default function Home() {
