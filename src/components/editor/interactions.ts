@@ -20,6 +20,15 @@ function linkUrl(view: EditorView, pos: number): string | null {
  * Cmd/Ctrl+click opens a link in a new tab.
  */
 export const editorInteractions = EditorView.domEventHandlers({
+  copy(event, view) {
+    if (view.state.selection.main.empty || !event.clipboardData) return false;
+    const visibleText = view.dom.ownerDocument.getSelection()?.toString();
+    if (visibleText === undefined) return false;
+    event.clipboardData.setData("text/plain", visibleText);
+    event.preventDefault();
+    return true;
+  },
+
   mouseover(event, view) {
     const target = event.target;
     const line = target instanceof Element ? target.closest(".cm-line.md-code") : null;

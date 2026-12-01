@@ -21,11 +21,6 @@
   padding-right: 1rem;
 }
 
-/* The title leaves room for the Save button. */
-.pad-title-reserve {
-  padding-right: 0;
-}
-
 @media (min-width: 48rem) and (min-height: 501px), (min-width: 48rem) and (hover: hover) {
   .pad-strip {
     height: 2rem;
@@ -40,8 +35,70 @@
   .pad-gutter {
     padding-right: 1.5rem;
   }
+}
 
-  .pad-title-reserve {
-    padding-right: 9rem;
-  }
+.note-format-popover {
+  width: min(17rem, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+.note-format-inline {
+  display: flex;
+  gap: 2px;
+  padding: 0 0 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.note-format-popover button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 7px;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.note-format-inline button {
+  flex: 1;
+  justify-content: center;
+}
+
+.note-format-popover button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: var(--accent-soft);
+}
+
+.note-format-popover button:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+.note-format-block button {
+  width: 100%;
+  gap: 9px;
+  padding: 4px 9px;
+  text-align: start;
+  font-size: 0.875rem;
+}
+
+.note-format-mark {
+  display: grid;
+  flex: 0 0 18px;
+  place-items: center;
+  color: var(--color-muted-foreground);
+}
+
+.note-format-block [aria-pressed="true"] .note-format-mark {
+  color: var(--color-foreground);
+}
+
+.note-format-block [data-format="heading"] { font-size: 1.2rem; font-weight: 650; }
+.note-format-block [data-format="subheading"] { font-size: 1.0625rem; font-weight: 650; }
+.note-format-block [data-format="smallHeading"] { font-weight: 650; }
+
+@media (hover: hover) and (pointer: fine) {
+  .note-format-popover button { min-height: 35px; }
 }

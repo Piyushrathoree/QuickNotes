@@ -63,7 +63,9 @@ function build(view: EditorView): Built {
   const { state } = view;
   const doc = state.doc;
   const tree = syntaxTree(state);
-  const cursors = state.selection.ranges;
+  // Reveal Markdown markers only for the caret's current line. Revealing them for a ranged selection changes
+  // the text geometry while the user is dragging, which makes mouse selection jump or disappear on release.
+  const cursors = state.selection.ranges.filter((range) => range.empty);
   const touches = (from: number, to: number) => cursors.some((range) => range.from <= to && range.to >= from);
 
   const items: Range<Decoration>[] = [];

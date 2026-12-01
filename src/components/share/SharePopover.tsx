@@ -13,7 +13,7 @@ import { Icon } from "@/components/Icon";
 import { useWideScreen } from "@/components/useWideScreen";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { iconButtonClass } from "@/components/styles";
+import { iconButtonClass, noteActionClass } from "@/components/styles";
 import type { NoteStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -218,10 +218,11 @@ export function SharePopover({ store, controller, compact = false }: SharePopove
               shareIsOn && "text-brand",
             )
           : cn(
-              "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pad disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none",
+              noteActionClass,
+              "border disabled:cursor-not-allowed disabled:opacity-50",
               shareIsOn
                 ? "border-brand/30 bg-brand-soft text-brand hover:bg-brand-soft"
-                : "border-border text-secondary-foreground hover:bg-hover hover:text-foreground",
+                : "border-border bg-canvas text-foreground hover:bg-selected",
             )
       }
     >
@@ -338,7 +339,7 @@ function SharePanel({
             type="button"
             onClick={onClose}
             aria-label="Close share settings"
-            className="grid size-10 shrink-0 place-items-center rounded-lg text-secondary-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="grid size-11 shrink-0 place-items-center rounded-[10px] text-secondary-foreground outline-none transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Icon icon={Cancel01Icon} />
           </button>
@@ -407,7 +408,7 @@ function SharePanel({
             <button
               type="button"
               onClick={onCopy}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] border border-border px-3 text-sm font-medium text-foreground outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Icon icon={Copy01Icon} />
               <span>Copy</span>

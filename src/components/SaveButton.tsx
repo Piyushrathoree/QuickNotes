@@ -10,7 +10,7 @@ import {
   Loading03Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/Icon";
-import { iconButtonClass } from "@/components/styles";
+import { iconButtonClass, noteActionClass } from "@/components/styles";
 import { SaveRequiredPrompt } from "@/components/SaveRequiredPrompt";
 import { cn } from "@/lib/utils";
 import type { NoteStore } from "@/lib/types";
@@ -124,11 +124,11 @@ const GLYPH: Record<View, IconSvgElement> = {
 };
 
 const VARIANT: Record<View, string> = {
-  empty: "border border-border text-muted-foreground",
-  guest: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+  empty: "border border-border bg-canvas text-muted-foreground",
+  guest: "bg-primary text-primary-foreground hover:bg-primary/90",
   dirty: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
   saving: "bg-primary text-primary-foreground",
-  saved: "text-secondary-foreground",
+  saved: "border border-border bg-canvas text-secondary-foreground",
   retry: "border border-warning/40 bg-warning/10 text-warning hover:bg-warning/15",
   conflict: "border border-warning/40 bg-warning/10 text-warning",
 };
@@ -158,7 +158,7 @@ interface SaveButtonProps {
   action?: SaveAction;
 }
 
-/** The Save control. Full variant is a 36px pill with icon and label. Compact is a 44px icon button. */
+/** The Save control. Full variant is a 36px rounded-square button with icon and label. Compact is a 44px icon button. */
 export function SaveButton({ store, compact = false, className, action }: SaveButtonProps) {
   const own = useSaveAction(store);
   const shared = action;
@@ -210,8 +210,9 @@ export function SaveButton({ store, compact = false, className, action }: SaveBu
         aria-busy={view === "saving" || undefined}
         title={TITLE[view]}
         className={cn(
-          "inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pad disabled:cursor-default motion-reduce:transition-none",
+          noteActionClass,
           VARIANT[view],
+          "disabled:cursor-default",
           className,
         )}
       >

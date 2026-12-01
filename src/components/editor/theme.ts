@@ -31,7 +31,7 @@ export const editorBaseTheme = EditorView.theme({
     transform: "scaleY(0.72)",
   },
   "& > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": {
-    backgroundColor: "var(--selection)",
+    backgroundColor: "var(--editor-selection)",
   },
   ".cm-line": {
     padding: "0",

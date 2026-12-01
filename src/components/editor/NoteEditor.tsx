@@ -1,9 +1,10 @@
 "use client";
 
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, isolateHistory } from "@codemirror/commands";
 import { Annotation, Compartment, EditorState, Transaction, type Extension } from "@codemirror/state";
 import { drawSelection, EditorView, keymap, placeholder as placeholderExtension } from "@codemirror/view";
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { activeBlockFormat, editMarkdown, type MarkdownFormat } from "@/lib/markdownEditing";
 import { editorKeymap, fenceExitOnBacktick, type EditorBridge } from "./commands";
 import { editorInteractions } from "./interactions";
 import { livePreview } from "./livePreview";
@@ -12,6 +13,7 @@ import { smartPaste } from "./smartPaste";
 import { tablePipeInputHandler } from "./tableCommands";
 import { tablePreview } from "./tables";
 import { codeHighlight, editorBaseTheme } from "./theme";
+import { SelectionToolbar, type SelectionToolbarPosition } from "./SelectionToolbar";
 import "./editor.css";
 
 export interface NoteEditorHandle {
@@ -20,6 +22,12 @@ export interface NoteEditorHandle {
   focusAt: (pos: number) => void;
   /** Re-measures the viewport. The pad scrolls the editor, so the editor needs a nudge when it scrolls. */
   refresh: () => void;
+  blockFormat: () => ReturnType<typeof activeBlockFormat>;
+  format: (format: MarkdownFormat) => void;
+}
+
+interface FloatingSelectionPosition extends SelectionToolbarPosition {
+  tail: number;
 }
 
 export interface NoteEditorProps {
@@ -38,7 +46,10 @@ export interface NoteEditorProps {
 
 interface Wiring {
   compartments: { readOnly: Compartment; placeholder: Compartment };
-  bridge: EditorBridge & { onChange: (body: string) => void };
+  bridge: EditorBridge & {
+    onChange: (body: string) => void;
+    onSelectionChange: (view: EditorView) => void;
+  };
 }
 
 /** Marks edits that copy the store into the editor, so they do not echo back as user changes. */
@@ -57,7 +68,7 @@ function createState(doc: string, wiring: Wiring, readOnly: boolean, placeholder
     doc,
     extensions: [
       history(),
-      drawSelection({ drawRangeCursor: false }),
+      drawSelection(),
       EditorView.lineWrapping,
       markdownSupport,
       livePreview,
@@ -74,9 +85,12 @@ function createState(doc: string, wiring: Wiring, readOnly: boolean, placeholder
       keymap.of([...historyKeymap, ...defaultKeymap]),
       EditorView.contentAttributes.of({ "aria-label": "Note body", spellcheck: "true" }),
       EditorView.updateListener.of((update) => {
-        if (!update.docChanged) return;
-        if (update.transactions.some((tr) => tr.annotation(externalSync))) return;
-        wiring.bridge.onChange(update.state.doc.toString());
+        if (update.docChanged && !update.transactions.some((tr) => tr.annotation(externalSync))) {
+          wiring.bridge.onChange(update.state.doc.toString());
+        }
+        if (update.docChanged || update.selectionSet || update.viewportChanged || update.geometryChanged) {
+          wiring.bridge.onSelectionChange(update.view);
+        }
       }),
     ],
   });
@@ -99,19 +113,70 @@ export function NoteEditor({
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const loadedIdRef = useRef<string | null>(null);
+  const [selectionToolbar, setSelectionToolbar] = useState<FloatingSelectionPosition | null>(null);
+  const pendingSelectionViewRef = useRef<EditorView | null>(null);
+  const selectionFrameRef = useRef<number | null>(null);
+  const updateSelectionToolbar = useCallback((view: EditorView) => {
+    pendingSelectionViewRef.current = view;
+    if (selectionFrameRef.current !== null) return;
+    selectionFrameRef.current = requestAnimationFrame(() => {
+      selectionFrameRef.current = null;
+      const currentView = pendingSelectionViewRef.current;
+      pendingSelectionViewRef.current = null;
+      if (!currentView || currentView.state.readOnly || currentView.state.selection.main.empty) {
+        setSelectionToolbar(null);
+        return;
+      }
+
+      const { main } = currentView.state.selection;
+      const start = currentView.coordsAtPos(main.from);
+      const end = currentView.coordsAtPos(main.to);
+      if (!start || !end || typeof window === "undefined") {
+        setSelectionToolbar(null);
+        return;
+      }
+
+      const narrow = window.innerWidth <= 640;
+      const toolbarWidth = Math.min(304, window.innerWidth - 16);
+      const toolbarHeight = toolbarWidth < 296 ? (narrow ? 102 : 110) : (narrow ? 72 : 80);
+      const centerX = (start.left + end.left) / 2;
+      const editorBounds = hostRef.current?.getBoundingClientRect();
+      const minLeft = Math.max(8, Math.min(editorBounds?.left ?? 8, window.innerWidth - toolbarWidth - 8));
+      const maxLeft = Math.max(minLeft, Math.min(window.innerWidth - toolbarWidth - 8, (editorBounds?.right ?? window.innerWidth - 8) - toolbarWidth));
+      const left = Math.max(minLeft, Math.min(centerX - toolbarWidth / 2, maxLeft));
+      const tail = Math.max(14, Math.min(centerX - left, toolbarWidth - 14));
+      const selectionTop = Math.min(start.top, end.top);
+      const selectionBottom = Math.max(start.bottom, end.bottom);
+      const aboveTop = selectionTop - toolbarHeight - 8;
+      const belowTop = selectionBottom + 8;
+      const editorTop = editorBounds?.top ?? 8;
+      const roomAbove = aboveTop >= Math.max(8, editorTop + 4);
+      const roomBelow = belowTop + toolbarHeight <= window.innerHeight - 8;
+      const side = roomAbove || !roomBelow ? "top" : "bottom";
+      const top = side === "top" ? Math.max(8, aboveTop) : belowTop;
+
+      setSelectionToolbar((previous) => {
+        if (previous && previous.side === side && Math.abs(previous.left - left) < 1 && Math.abs(previous.top - top) < 1 && Math.abs(previous.tail - tail) < 1) {
+          return previous;
+        }
+        return { left, top, side, tail };
+      });
+    });
+  }, []);
   // The latest props, read by the editor's callbacks. The callbacks themselves never change identity.
-  const latest = useRef({ noteId, value, readOnly, placeholder, onChange, onAtTop, onReady });
+  const latest = useRef({ noteId, value, readOnly, placeholder, onChange, onAtTop, onReady, updateSelectionToolbar });
   const [wiring] = useState<Wiring>(() => ({
     compartments: { readOnly: new Compartment(), placeholder: new Compartment() },
     bridge: {
       onChange: (body: string) => latest.current.onChange(body),
       onAtTop: () => latest.current.onAtTop(),
+      onSelectionChange: (view: EditorView) => latest.current.updateSelectionToolbar(view),
     },
   }));
 
   useLayoutEffect(() => {
-    latest.current = { noteId, value, readOnly, placeholder, onChange, onAtTop, onReady };
-  });
+    latest.current = { noteId, value, readOnly, placeholder, onChange, onAtTop, onReady, updateSelectionToolbar };
+  }, [noteId, value, readOnly, placeholder, onChange, onAtTop, onReady, updateSelectionToolbar]);
 
   // Created once. The view then lives across every keystroke.
   useEffect(() => {
@@ -130,6 +195,20 @@ export function NoteEditor({
       viewRef.current = null;
     };
   }, [wiring]);
+
+  useEffect(() => {
+    const reposition = () => {
+      const view = viewRef.current;
+      if (view) updateSelectionToolbar(view);
+    };
+    window.addEventListener("resize", reposition);
+    window.addEventListener("scroll", reposition, true);
+    return () => {
+      window.removeEventListener("resize", reposition);
+      window.removeEventListener("scroll", reposition, true);
+      if (selectionFrameRef.current !== null) cancelAnimationFrame(selectionFrameRef.current);
+    };
+  }, [updateSelectionToolbar]);
 
   // Syncs from the store only when the note changed, or the text differs from the editor's own document.
   // Typing already matches, so the caret never jumps.
@@ -173,10 +252,49 @@ export function NoteEditor({
         focusEnd: () => place(Number.MAX_SAFE_INTEGER),
         focusAt: place,
         refresh: () => viewRef.current?.requestMeasure(),
+        blockFormat: () => {
+          const view = viewRef.current;
+          if (!view) return null;
+          const { from, to } = view.state.selection.main;
+          return activeBlockFormat(view.state.doc.toString(), { start: from, end: to });
+        },
+        format: (format) => {
+          const view = viewRef.current;
+          if (!view || view.state.readOnly || view.composing) return;
+          const { from, to } = view.state.selection.main;
+          const body = view.state.doc.toString();
+          const next = editMarkdown(body, { start: from, end: to }, format);
+          if (body !== next.body) {
+            // Keep edits local so CodeMirror can map the decorations and isolate this undo step.
+            let start = 0;
+            while (start < Math.min(body.length, next.body.length) && body[start] === next.body[start]) start++;
+            let suffix = 0;
+            while (suffix < Math.min(body.length, next.body.length) - start &&
+              body[body.length - 1 - suffix] === next.body[next.body.length - 1 - suffix]) suffix++;
+            view.dispatch({
+              changes: { from: start, to: body.length - suffix, insert: next.body.slice(start, next.body.length - suffix) },
+              selection: { anchor: next.selection.start, head: next.selection.end },
+              annotations: isolateHistory.of("full"),
+              scrollIntoView: true,
+              userEvent: "input.format",
+            });
+          }
+          view.focus();
+        },
       };
     },
     [],
   );
 
-  return <div ref={hostRef} className="note-editor min-w-0 flex-1" />;
+  return (
+    <>
+      <div ref={hostRef} className="note-editor min-w-0 flex-1" />
+      {selectionToolbar && (
+        <SelectionToolbar
+          position={selectionToolbar}
+          onFormat={(format) => handleRef.current?.format(format)}
+        />
+      )}
+    </>
+  );
 }

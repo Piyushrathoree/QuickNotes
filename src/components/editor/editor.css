@@ -6,6 +6,8 @@
 .note-editor {
   /* The one source for code type. Geist Mono is loaded in layout.tsx; the rest are fallbacks. */
   --editor-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Keep the editor selection aligned with the app's warm paper palette, even outside the global text-selection rule. */
+  --editor-selection: light-dark(rgb(164 144 104 / 0.34), rgb(205 190 155 / 0.32));
   font-family: var(--write-font);
   font-size: calc(1rem * var(--write-scale, 1));
   line-height: 1.75rem;
@@ -16,6 +18,108 @@
    so the ruled lines still line up. */
 :root[data-font="hand"] .note-editor {
   font-size: calc(1.125rem * var(--write-scale, 1));
+}
+
+/* CodeMirror restarts its blink by changing the inline animation name on each edit.
+   Keep the caret visible, including when the global reduced-motion rule shortens animations. */
+.note-editor .cm-cursorLayer {
+  animation-name: none !important;
+}
+
+/* The quick formatter floats just above a live selection without changing the editor's text geometry. */
+.note-selection-toolbar {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  width: min(304px, calc(100vw - 16px));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--pad);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+}
+
+.note-selection-toolbar::after {
+  position: absolute;
+  left: var(--toolbar-tail-x, 50%);
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--border);
+  background: var(--pad);
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.note-selection-toolbar[data-side="top"]::after {
+  bottom: -4px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.note-selection-toolbar[data-side="bottom"]::after {
+  top: -4px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.note-selection-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.note-selection-toolbar__group[aria-label="Paragraph formatting"] {
+  flex-wrap: wrap;
+}
+
+.note-selection-toolbar button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.note-selection-toolbar button:is(:hover, :focus-visible) {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.note-selection-toolbar button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.note-selection-toolbar__divider {
+  width: 100%;
+  height: 1px;
+  flex: 0 0 1px;
+  background: var(--border);
+}
+
+@media (max-width: 640px) {
+  .note-selection-toolbar {
+    gap: 3px;
+  }
+
+  .note-selection-toolbar__divider {
+    height: 1px;
+  }
+
+  .note-selection-toolbar button {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
 }
 
 /* CodeMirror puts an empty inline image next to each widget. Its default is 1em tall, which would grow the row. */

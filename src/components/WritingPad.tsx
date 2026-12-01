@@ -22,7 +22,7 @@ import { splitNote } from "@/components/exportNote";
 import { Icon } from "@/components/Icon";
 import { SharePopover, type ShareController } from "@/components/share/SharePopover";
 import { SaveButton, useSaveAction } from "@/components/SaveButton";
-import { useWideScreen } from "@/components/useWideScreen";
+import { FormatPopover } from "@/components/editor/FormatPopover";
 import "./WritingPad.css";
 import { cn } from "@/lib/utils";
 import type { NoteStore } from "@/lib/types";
@@ -84,7 +84,6 @@ interface WritingPadProps {
 }
 
 export function WritingPad({ store, handleRef, shareController }: WritingPadProps) {
-  const wide = useWideScreen();
   const titleRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<NoteEditorHandle>(null);
   // Caret to set in the body after a multi-line paste into the title. Applied once the body has re-rendered.
@@ -246,8 +245,8 @@ export function WritingPad({ store, handleRef, shareController }: WritingPadProp
             style={{ left: MARGIN_RULE }}
           />
 
-          {/* Title row: two 28px rules tall. The title text sits on the second rule. Share and Save sit at the right. */}
-          <div className="relative h-14 shrink-0">
+          {/* The title text sits on the second rule. */}
+          <div className="flex h-14 shrink-0 items-end gap-2">
             <input
               ref={titleRef}
               type="text"
@@ -260,13 +259,14 @@ export function WritingPad({ store, handleRef, shareController }: WritingPadProp
               onChange={handleTitleChange}
               onKeyDown={handleTitleKeyDown}
               onPaste={handleTitlePaste}
-              className="pad-title-reserve block h-14 w-full text-ellipsis bg-transparent pt-4 text-[1.75rem] leading-[36px] font-semibold tracking-[-0.01em] text-secondary-foreground caret-brand outline-none placeholder:font-medium placeholder:text-muted-foreground"
-              style={{ paddingRight: wide ? "12rem" : undefined }}
+              className="block h-14 min-w-0 flex-1 text-ellipsis bg-transparent pt-4 text-[1.75rem] leading-[36px] font-semibold tracking-[-0.01em] text-secondary-foreground caret-brand outline-none placeholder:font-medium placeholder:text-muted-foreground"
             />
-            {/* Desktop-class screens only (CSS, same rule as the shell). Phones use the top-bar controls. */}
-            <div className="shell-desk-only absolute top-[1.125rem] right-0 flex items-center gap-1">
-              <SharePopover store={store} controller={shareController} />
-              <SaveButton store={store} action={save} />
+            <div className="mb-0.5 flex shrink-0 items-center gap-2 font-sans">
+              <FormatPopover key={store.activeNote?.id ?? "new"} editor={editorRef} disabled={readOnly} />
+              <div className="shell-desk-only items-center gap-1">
+                <SharePopover store={store} controller={shareController} />
+                <SaveButton store={store} action={save} />
+              </div>
             </div>
           </div>
 

@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+.control-label {
+  text-shadow: var(--control-label-shadow);
+}
+
 /* Design tokens. light-dark() follows color-scheme, which data-theme sets on <html>. Light is the default; the OS
    colour scheme is never read. */
 :root {
@@ -37,7 +41,11 @@
   --ring: light-dark(#44597a, #8fa3bf);
   /* Text on the filled primary button. Cream on ink is about 13:1 in light; near-black on the blue-grey is 7.2:1 in dark. */
   --on-accent: light-dark(#f8f5ec, #141413);
-  --selection: light-dark(rgb(68 89 122 / 0.22), rgb(143 163 191 / 0.3));
+  --selection: light-dark(rgb(164 144 104 / 0.34), rgb(205 190 155 / 0.32));
+
+  --control-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11),
+    0 1px 2px rgb(20 20 19 / 0.14);
+  --control-label-shadow: 0 1px 1px rgb(20 20 19 / 0.12);
 
   --elev-xs: 0 1px 2px rgb(20 20 19 / 0.06);
   --elev-pad: 0 1px 2px rgb(20 20 19 / 0.04), 0 12px 32px -12px rgb(20 20 19 / 0.12);
@@ -49,6 +57,8 @@
 }
 
 :root[data-theme="dark"] {
+  --control-shadow: inset 0 1px 0 rgb(255 255 255 / 0.11), 0 1px 2px rgb(0 0 0 / 0.32);
+  --control-label-shadow: 0 1px 1px rgb(0 0 0 / 0.28);
   --elev-xs: 0 1px 2px rgb(0 0 0 / 0.3);
   --elev-pad: 0 1px 2px rgb(0 0 0 / 0.25), 0 14px 36px -12px rgb(0 0 0 / 0.5);
   --elev-menu: 0 12px 34px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
